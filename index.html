@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MegaStore - Mobiles & Laptops</title>
+    <style>
+        /* Amazon & Flipkart Dark-Red Mix Theme */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #121212; color: #ffffff; margin: 0; padding-bottom: 50px; }
+        
+        /* Navbar Style */
+        .navbar { display: flex; justify-content: space-between; align-items: center; background: #000000; padding: 15px 5%; border-bottom: 3px solid #ff003c; box-shadow: 0 4px 15px rgba(255, 0, 60, 0.3); }
+        .logo { font-size: 26px; font-weight: bold; color: #ff003c; text-transform: uppercase; letter-spacing: 1px; }
+        .logo span { color: #ffffff; }
+        .nav-links a { color: #ffffff; text-decoration: none; margin-left: 20px; font-weight: 500; font-size: 16px; transition: 0.3s; }
+        .nav-links a:hover { color: #ff003c; }
+
+        /* Section Headings like Flipkart */
+        .section-title { font-size: 24px; font-weight: bold; margin: 40px 5% 20px 5%; padding-bottom: 10px; border-bottom: 2px solid #333; color: #ffffff; display: flex; align-items: center; gap: 10px; }
+        .section-title::before { content: ''; display: inline-block; width: 6px; height: 25px; background: #ff003c; border-radius: 2px; }
+
+        /* Grid System */
+        .product-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; padding: 0 5%; }
+
+        /* Premium Product Cards */
+        .product-card { background: #1a1a1a; border: 1px solid #2a2a2a; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.5); transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .product-card:hover { transform: translateY(-8px); border-color: #ff003c; box-shadow: 0 8px 20px rgba(255, 0, 60, 0.2); }
+        
+        /* Badges like Amazon/Flipkart */
+        .badge { position: absolute; top: 12px; left: 12px; background: #ff003c; color: white; padding: 4px 10px; font-size: 11px; font-weight: bold; border-radius: 20px; text-transform: uppercase; }
+        
+        .product-card img { max-width: 100%; height: 160px; object-fit: contain; margin: 15px 0; filter: drop-shadow(0px 5px 10px rgba(255,255,255,0.1)); }
+        .product-card h3 { font-size: 18px; margin: 10px 0; color: #fff; height: 45px; overflow: hidden; }
+        
+        /* Pricing Section */
+        .price-box { margin: 15px 0; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .original-price { text-decoration: line-through; color: #777; font-size: 14px; }
+        .sell-price { color: #ff003c; font-size: 20px; font-weight: bold; }
+        .discount-tag { color: #00ff66; font-size: 13px; font-weight: bold; }
+
+        /* Action Buttons */
+        .buy-btn { background: linear-gradient(135deg, #ff003c 0%, #990024 100%); color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 15px; font-weight: bold; text-transform: uppercase; transition: 0.3s; box-shadow: 0 4px 10px rgba(255, 0, 60, 0.3); }
+        .buy-btn:hover { background: linear-gradient(135deg, #ff3366 0%, #ff003c 100%); box-shadow: 0 6px 15px rgba(255, 0, 60, 0.5); }
+    </style>
+<!-- Payment Methods Pop-up Modal -->
+<div id="paymentModal" class="modal">
+    <div class="modal-content">
+        <h2>Checkout Securely</h2>
+        <h3 id="modal-product-details">Product Name - ₹0</h3>
+        
+        <div class="payment-options">
+            <label class="pay-option">
+                <input type="radio" name="pay-method" value="UPI (Google Pay / PhonePe / Paytm)" checked>
+                <span>📱 UPI (GPay / PhonePe / Paytm)</span>
+            </label>
+            <label class="pay-option">
+                <input type="radio" name="pay-method" value="Credit Card">
+                <span>💳 Credit Card</span>
+            </label>
+            <label class="pay-option">
+                <input type="radio" name="pay-method" value="Debit Card">
+                <span>💳 Debit Card</span>
+            </label>
+            <label class="pay-option">
+                <input type="radio" name="pay-method" value="Cash on Delivery (COD)">
+                <span>💵 Cash on Delivery (COD)</span>
+            </label>
+        </div>
+
+        <div class="modal-btn-group">
+            <button class="close-btn" onclick="closePaymentModal()">Cancel</button>
+            <button class="confirm-btn" onclick="processOrder()">Confirm Order</button>
+        </div>
+    </div>
+</div>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">Mega<span>Store</span></div>
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </div>
+
+    <!-- MOBILES SECTION -->
+    <div class="section-title">Top 10 Smartphone Deals</div>
+    <div class="product-container" id="mobiles-list"></div>
+
+    <!-- LAPTOPS SECTION -->
+    <div class="section-title">Top 10 Laptop Offers</div>
+    <div class="product-container" id="laptops-list"></div>
+
+    <script>
+    // Real Images Mapping for Flipkart/Amazon Look
+    const productImages = {
+        "iPhone 15 Pro": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=500&q=80",
+        "Samsung Galaxy S24 Ultra": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=500&q=80",
+        "OnePlus 12": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500&q=80",
+        "Google Pixel 8 Pro": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&q=80",
+        "Xiaomi 14 Ultra": "https://images.unsplash.com/photo-1565849328299-a4ca019f7a9d?w=500&q=80",
+        "Vivo X100 Pro": "https://images.unsplash.com/photo-1580910051074-3eb694886505?w=500&q=80",
+        "Realme GT 6": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&q=80",
+        "Motorola Edge 50 Ultra": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500&q=80",
+        "Nothing Phone (2)": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=500&q=80",
+        "iQOO 12 5G": "https://images.unsplash.com/photo-1565849328299-a4ca019f7a9d?w=500&q=80",
+
+        "Apple MacBook Air M3": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500&q=80",
+        "ASUS ROG Strix G16": "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=500&q=80",
+        "HP Pavilion 15": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=500&q=80",
+        "Dell Inspiron 14": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=500&q=80",
+        "Lenovo IdeaPad Slim 3": "https://images.unsplash.com/photo-1602080858428-57174f9431cf?w=500&q=80",
+        "Acer Predator Helios 16": "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=500&q=80",
+        "Samsung Galaxy Book4": "https://images.unsplash.com/photo-1496181130204-755241524eab?w=500&q=80",
+        "MSI Cyborg 15": "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=500&q=80",
+        "Microsoft Surface Laptop 5": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=500&q=80",
+        "LG Gram 16": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=500&q=80"
+    };
+
+    window.onload = async function() {
+        const isLoggedIn = localStorage.getItem("isLoggedIn");
+        if (!isLoggedIn || isLoggedIn !== "true") {
+            window.location.href = "login.html";
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/products');
+            const products = await response.json();
+            
+            const mobilesList = document.getElementById('mobiles-list');
+            const laptopsList = document.getElementById('laptops-list');
+
+            products.forEach(product => {
+                const discount = Math.round(((product.mrp - product.sellPrice) / product.mrp) * 100);
+                
+                // Get real image from mapping or fallback to generic
+                const imageUrl = productImages[product.name] || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&q=80";
+
+                const cardHTML = `
+                    <div class="product-card">
+                        <span class="badge">${product.tag}</span>
+                        <img src="${imageUrl}" alt="${product.name}">
+                        <h3>${product.name}</h3>
+                        <div class="price-box">
+                            <span class="sell-price">₹${product.sellPrice.toLocaleString('en-IN')}</span>
+                            <span class="original-price">₹${product.mrp.toLocaleString('en-IN')}</span>
+                            <span class="discount-tag">(${discount}% OFF)</span>
+                        </div>
+                        <button class="buy-btn" onclick="buyProduct('${product.name}', ${product.sellPrice})">Buy Now</button>
+                    </div>
+                `;
+
+                if(product.type === "mobile") {
+                    mobilesList.innerHTML += cardHTML;
+                } else if(product.type === "laptop") {
+                    laptopsList.innerHTML += cardHTML;
+                }
+            });
+        } catch (error) {
+            console.error("Data load karne me problem aayi:", error);
+        }
+    };
+
+    let selectedProductName = "";
+let selectedProductPrice = 0;
+
+// 1. Buy button click hone par modal open karna
+function buyProduct(name, price) {
+    selectedProductName = name;
+    selectedProductPrice = price;
+    
+    // Pop-up me product details update karna
+    document.getElementById('modal-product-details').innerText = `${name} - ₹${price.toLocaleString('en-IN')}`;
+    // Pop-up ko screen par dikhana
+    document.getElementById('paymentModal').style.display = 'flex';
+}
+
+// 2. Modal ko close karna
+function closePaymentModal() {
+    document.getElementById('paymentModal').style.display = 'none';
+}
+
+// 3. Payment Option select karke order successful karna
+function processOrder() {
+    // Check karna customer ne kaun sa option select kiya hai
+    const selectedMethod = document.querySelector('input[name="pay-method"]:checked').value;
+    
+    alert(`🎉 Order Placed Successfully!\n\nProduct: ${selectedProductName}\nAmount: ₹${selectedProductPrice.toLocaleString('en-IN')}\nPayment Mode: ${selectedMethod}`);
+    
+    closePaymentModal();
+}
+
+    function logout() {
+        localStorage.removeItem("isLoggedIn");
+        window.location.href = "login.html";
+    }
+</script>
+</body>
+</html>

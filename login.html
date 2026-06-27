@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - MegaStore</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #121212; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; color: white; }
+        .login-box { background: #1a1a1a; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(255, 0, 60, 0.3); width: 300px; border: 1px solid #ff003c; text-align: center; }
+        h2 { color: #ff003c; margin-bottom: 20px; text-transform: uppercase; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #333; background: #000; color: white; border-radius: 4px; box-sizing: border-box; }
+        input:focus { border-color: #ff003c; outline: none; }
+        button { background: linear-gradient(135deg, #ff003c 0%, #990024 100%); color: white; border: none; padding: 10px; width: 100%; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 10px; }
+        button:hover { background: #ff003c; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>MegaStore Login</h2>
+        <input type="email" id="email" placeholder="Email (admin@shop.com)" required>
+        <input type="password" id="password" placeholder="Password (admin123)" required>
+        <button onclick="handleLogin()">Login</button>
+    </div>
+
+    <script>
+        function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if(email === "admin@shop.com" && password === "admin123") {
+                localStorage.setItem("isLoggedIn", "true");
+                alert("Login Successful!");
+                window.location.href = "/"; 
+            } else {
+                alert("Invalid Credentials! Try admin@shop.com & admin123");
+            }
+        }
+    </script>
+</body>
+</html>
